@@ -10,13 +10,14 @@ public class VolunteerShift {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "text")
     private String title;
 
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "text")
     private String description;
 
     @ElementCollection
+    @Column(nullable = false, columnDefinition = "text")
     private List<String> causeTags = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

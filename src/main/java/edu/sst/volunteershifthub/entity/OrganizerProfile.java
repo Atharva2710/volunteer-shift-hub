@@ -10,16 +10,17 @@ public class OrganizerProfile {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "text")
     private String organizationName;
 
     @Column(nullable = false, unique = true)
     private String email;
 
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "text")
     private String mission;
 
     @ElementCollection
+    @Column(nullable = false, columnDefinition = "text")
     private List<String> causes = new ArrayList<>();
 
     @OneToMany(mappedBy = "owner")

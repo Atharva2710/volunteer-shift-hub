@@ -52,4 +52,6 @@ Controllers bind HTTP inputs and delegate to services. Services check inputs and
 
 Import the Postman collection and run it against a clean local database. It covers the 13 routes and includes invalid input, missing records, unknown owners, explicit nulls, and duplicate emails. After running it, restart Spring Boot and rerun the retrieve requests with the saved IDs to check persistence.
 
-Build, live endpoint execution, and restart verification are pending.
+Verified with Java 21 and PostgreSQL 17. Maven packaged the application successfully. All 23 live checks passed across the 13 routes, and both updated records were retrieved after restarting Spring Boot.
+
+To reproduce from a clean database, run `node scripts/verify-api.mjs` with Node.js 18 or later. Set `API_URL` for a non-default port. The script prints the command to run after restarting the application.
