@@ -2,12 +2,17 @@ package edu.sst.volunteershifthub.dto;
 
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
+import jakarta.validation.constraints.*;
 import java.util.List;
 
 public class VolunteerShiftPatchRequest {
+    @Size(min = 2, max = 100)
     private String title;
+    @Size(min = 5, max = 1000)
     private String description;
-    private List<String> causeTags;
+    @Size(max = 10)
+    private List<@NotBlank @Size(max = 40) String> causeTags;
+    @Positive
     private Long ownerId;
 
     public String title() {
@@ -16,7 +21,7 @@ public class VolunteerShiftPatchRequest {
 
     @JsonSetter(nulls = Nulls.FAIL)
     public void setTitle(String title) {
-        this.title = title;
+        this.title = RequestValues.trim(title);
     }
 
     public String description() {
@@ -25,7 +30,7 @@ public class VolunteerShiftPatchRequest {
 
     @JsonSetter(nulls = Nulls.FAIL)
     public void setDescription(String description) {
-        this.description = description;
+        this.description = RequestValues.trim(description);
     }
 
     public List<String> causeTags() {
@@ -34,7 +39,7 @@ public class VolunteerShiftPatchRequest {
 
     @JsonSetter(nulls = Nulls.FAIL)
     public void setCauseTags(List<String> causeTags) {
-        this.causeTags = causeTags;
+        this.causeTags = RequestValues.trimTags(causeTags);
     }
 
     public Long ownerId() {

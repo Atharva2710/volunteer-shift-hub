@@ -1,15 +1,17 @@
 package edu.sst.volunteershifthub.service;
 
 import edu.sst.volunteershifthub.dto.*;
+import edu.sst.volunteershifthub.exception.*;
 import edu.sst.volunteershifthub.entity.VolunteerShift;
 import edu.sst.volunteershifthub.entity.OrganizerProfile;
 import edu.sst.volunteershifthub.repository.VolunteerShiftRepository;
 import edu.sst.volunteershifthub.repository.OrganizerProfileRepository;
 import java.util.List;
-import org.springframework.http.HttpStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @Transactional(readOnly = true)
@@ -27,8 +29,8 @@ public class VolunteerShiftService {
         return update(new VolunteerShift(), request.title(), request.description(), request.causeTags(), request.ownerId());
     }
 
-    public List<VolunteerShiftResponse> findAll() {
-        return repository.findAll().stream().map(this::response).toList();
+    public VolunteerShiftPageResponse findAll(int page, int size) {
+        return pageResponse(repository.findAll(pageRequest(page, size)));
     }
 
     public VolunteerShiftResponse findById(Long id) {
@@ -43,33 +45,37 @@ public class VolunteerShiftService {
     @Transactional
     public VolunteerShiftResponse patch(Long id, VolunteerShiftPatchRequest request) {
         VolunteerShift entity = requireRecord(id);
-        return update(entity,
-                request.title() == null ? entity.getTitle() : request.title(),
-                request.description() == null ? entity.getDescription() : request.description(),
-                request.causeTags() == null ? entity.getCauseTags() : request.causeTags(),
-                request.ownerId() == null ? entity.getOwner().getId() : request.ownerId());
+        if (request.title() != null) entity.setTitle(request.title());
+        if (request.description() != null) entity.setDescription(request.description());
+        if (request.causeTags() != null) entity.setCauseTags(Input.tags(request.causeTags(), "causeTags"));
+        if (request.ownerId() != null) entity.setOwner(requireOwner(request.ownerId()));
+        return response(entity);
     }
 
-    public List<VolunteerShiftResponse> searchByTag(String tag) {
-        return repository.findDistinctByTag(Input.required(tag, "tag")).stream().map(this::response).toList();
+    public VolunteerShiftPageResponse searchByTag(String tag, int page, int size) {
+        String searchTag = Input.required(tag, "tag");
+        if (searchTag.length() > 40) {
+            throw new InvalidRequestException("tag must be at most 40 characters");
+        }
+        return pageResponse(repository.findDistinctByTag(searchTag, pageRequest(page, size)));
     }
 
-    public List<VolunteerShiftResponse> findByOwnerId(Long ownerId) {
+    public VolunteerShiftPageResponse findByOwnerId(Long ownerId, int page, int size) {
         requireOwner(ownerId);
-        return repository.findByOwner_Id(ownerId).stream().map(this::response).toList();
+        return pageResponse(repository.findByOwner_Id(ownerId, pageRequest(page, size)));
     }
 
     private OrganizerProfile requireOwner(Long ownerId) {
         if (ownerId == null || ownerId <= 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "ownerId must be positive");
+            throw new InvalidRequestException("ownerId must be positive");
         }
         return profiles.findById(ownerId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Organizer not found"));
+                .orElseThrow(() -> new OrganizerProfileNotFoundException("Organizer profile " + ownerId + " not found"));
     }
 
     private VolunteerShift requireRecord(Long id) {
         return repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "VolunteerShift not found"));
+                .orElseThrow(() -> new VolunteerShiftNotFoundException("Volunteer shift " + id + " not found"));
     }
 
     private VolunteerShiftResponse update(VolunteerShift entity, String title, String description, List<String> causeTags, Long ownerId) {
@@ -78,6 +84,20 @@ public class VolunteerShiftService {
         entity.setCauseTags(Input.tags(causeTags, "causeTags"));
         entity.setOwner(requireOwner(ownerId));
         return response(repository.save(entity));
+    }
+
+    private PageRequest pageRequest(int page, int size) {
+        if (page < 0 || size < 1 || size > 100) {
+            throw new InvalidRequestException("page must be nonnegative and size must be between 1 and 100");
+        }
+        return PageRequest.of(page, size, Sort.by("id"));
+    }
+
+    private VolunteerShiftPageResponse pageResponse(Page<VolunteerShift> page) {
+        boolean noMatches = page.getTotalElements() == 0;
+        return new VolunteerShiftPageResponse(page.map(this::response).getContent(),
+                page.getNumber(), page.getSize(), page.getTotalElements(), page.getTotalPages(),
+                noMatches || page.isFirst(), noMatches || page.isLast());
     }
 
     private VolunteerShiftResponse response(VolunteerShift entity) {
