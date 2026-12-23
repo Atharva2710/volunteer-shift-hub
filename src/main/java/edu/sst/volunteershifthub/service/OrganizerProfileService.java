@@ -28,7 +28,8 @@ public class OrganizerProfileService {
     }
 
     public OrganizerProfilePageResponse findAll(int page, int size) {
-        return pageResponse(repository.findAll(pageRequest(page, size)));
+        PageRequest paging = pageRequest(page, size);
+        return pageResponse(Input.page(paging, repository::count, repository::findAll));
     }
 
     public OrganizerProfileResponse findById(Long id) {
@@ -55,7 +56,9 @@ public class OrganizerProfileService {
         if (searchTag.length() > 40) {
             throw new InvalidRequestException("tag must be at most 40 characters");
         }
-        return pageResponse(repository.findDistinctByTag(searchTag, pageRequest(page, size)));
+        PageRequest paging = pageRequest(page, size);
+        return pageResponse(Input.page(paging, () -> repository.countDistinctByTag(searchTag),
+                request -> repository.findDistinctByTag(searchTag, request)));
     }
 
     private OrganizerProfile requireRecord(Long id) {
@@ -104,7 +107,7 @@ public class OrganizerProfileService {
         boolean noMatches = page.getTotalElements() == 0;
         return new OrganizerProfilePageResponse(page.map(this::response).getContent(),
                 page.getNumber(), page.getSize(), page.getTotalElements(), page.getTotalPages(),
-                noMatches || page.isFirst(), noMatches || page.isLast());
+                noMatches || page.isFirst(), page.getNumber() >= page.getTotalPages() - 1);
     }
 
     private OrganizerProfileResponse response(OrganizerProfile entity) {

@@ -30,7 +30,8 @@ public class VolunteerShiftService {
     }
 
     public VolunteerShiftPageResponse findAll(int page, int size) {
-        return pageResponse(repository.findAll(pageRequest(page, size)));
+        PageRequest paging = pageRequest(page, size);
+        return pageResponse(Input.page(paging, repository::count, repository::findAll));
     }
 
     public VolunteerShiftResponse findById(Long id) {
@@ -57,12 +58,16 @@ public class VolunteerShiftService {
         if (searchTag.length() > 40) {
             throw new InvalidRequestException("tag must be at most 40 characters");
         }
-        return pageResponse(repository.findDistinctByTag(searchTag, pageRequest(page, size)));
+        PageRequest paging = pageRequest(page, size);
+        return pageResponse(Input.page(paging, () -> repository.countDistinctByTag(searchTag),
+                request -> repository.findDistinctByTag(searchTag, request)));
     }
 
     public VolunteerShiftPageResponse findByOwnerId(Long ownerId, int page, int size) {
         requireOwner(ownerId);
-        return pageResponse(repository.findByOwner_Id(ownerId, pageRequest(page, size)));
+        PageRequest paging = pageRequest(page, size);
+        return pageResponse(Input.page(paging, () -> repository.countByOwner_Id(ownerId),
+                request -> repository.findByOwner_Id(ownerId, request)));
     }
 
     private OrganizerProfile requireOwner(Long ownerId) {
@@ -97,7 +102,7 @@ public class VolunteerShiftService {
         boolean noMatches = page.getTotalElements() == 0;
         return new VolunteerShiftPageResponse(page.map(this::response).getContent(),
                 page.getNumber(), page.getSize(), page.getTotalElements(), page.getTotalPages(),
-                noMatches || page.isFirst(), noMatches || page.isLast());
+                noMatches || page.isFirst(), page.getNumber() >= page.getTotalPages() - 1);
     }
 
     private VolunteerShiftResponse response(VolunteerShift entity) {

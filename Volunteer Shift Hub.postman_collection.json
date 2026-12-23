@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Volunteer Shift Hub · Lab 02",
+    "name": "Volunteer Shift Hub · Lab 03",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -14,6 +14,14 @@
     },
     {
       "key": "shiftId",
+      "value": ""
+    },
+    {
+      "key": "profilesSecondId",
+      "value": ""
+    },
+    {
+      "key": "listingsSecondId",
       "value": ""
     }
   ],
@@ -57,7 +65,8 @@
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Default page with one record\", () => { const p = pm.response.json(); pm.expect(p.page).to.eql(0); pm.expect(p.size).to.eql(10); pm.expect(p.totalElements).to.eql(1); pm.expect(p.content.map(row => row.id)).to.eql([Number(pm.collectionVariables.get(\"profileId\"))]); });"
             ]
           }
         }
@@ -93,7 +102,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"organizationName\": \"River Cleanup Collective\",\n  \"email\": \"river-team@example.test\",\n  \"mission\": \"Organizes riverside cleanups\",\n  \"causes\": [\n    \"environment\"\n  ]\n}"
+          "raw": "{\n  \"organizationName\": \"River Cleanup Team\",\n  \"email\": \"river-team@example.test\",\n  \"mission\": \"Organizes riverside cleanups\",\n  \"causes\": [\n    \"environment\",\n    \"ENVIRONMENT\"\n  ]\n}"
         }
       },
       "event": [
@@ -101,7 +110,8 @@
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Replacement saved\", () => pm.expect(pm.response.json().organizationName).to.eql(\"River Cleanup Team\"));"
             ]
           }
         }
@@ -138,14 +148,15 @@
       "name": "profiles · Search",
       "request": {
         "method": "GET",
-        "url": "{{baseUrl}}/api/profiles/search?tag=ENVIRONMENT"
+        "url": "{{baseUrl}}/api/profiles/search?tag=%20ENVIRONMENT%20"
       },
       "event": [
         {
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Default page with one record\", () => { const p = pm.response.json(); pm.expect(p.page).to.eql(0); pm.expect(p.size).to.eql(10); pm.expect(p.totalElements).to.eql(1); pm.expect(p.content.map(row => row.id)).to.eql([Number(pm.collectionVariables.get(\"profileId\"))]); });"
             ]
           }
         }
@@ -155,14 +166,15 @@
       "name": "profiles · No matches",
       "request": {
         "method": "GET",
-        "url": "{{baseUrl}}/api/profiles/search?tag=unmatched"
+        "url": "{{baseUrl}}/api/profiles/search?tag=environmen&page=9"
       },
       "event": [
         {
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Empty result flags\", () => { const p = pm.response.json(); pm.expect(p.content).to.eql([]); pm.expect(p.totalPages).to.eql(0); pm.expect(p.first && p.last).to.eql(true); });"
             ]
           }
         }
@@ -305,7 +317,8 @@
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Default page with one record\", () => { const p = pm.response.json(); pm.expect(p.page).to.eql(0); pm.expect(p.size).to.eql(10); pm.expect(p.totalElements).to.eql(1); pm.expect(p.content.map(row => row.id)).to.eql([Number(pm.collectionVariables.get(\"shiftId\"))]); });"
             ]
           }
         }
@@ -341,7 +354,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"title\": \"Riverside sorting shift\",\n  \"description\": \"Saturday 09:00 at the east entrance\",\n  \"causeTags\": [\n    \"cleanup\"\n  ],\n  \"ownerId\": {{profileId}}\n}"
+          "raw": "{\n  \"title\": \"Riverside sorting shift revised\",\n  \"description\": \"Saturday 09:00 at the east entrance\",\n  \"causeTags\": [\n    \"cleanup\",\n    \"CLEANUP\"\n  ],\n  \"ownerId\": {{profileId}}\n}"
         }
       },
       "event": [
@@ -349,7 +362,8 @@
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Replacement saved\", () => pm.expect(pm.response.json().title).to.eql(\"Riverside sorting shift revised\"));"
             ]
           }
         }
@@ -386,14 +400,15 @@
       "name": "listings · Search",
       "request": {
         "method": "GET",
-        "url": "{{baseUrl}}/api/listings/search?tag=CLEANUP"
+        "url": "{{baseUrl}}/api/listings/search?tag=%20CLEANUP%20"
       },
       "event": [
         {
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Default page with one record\", () => { const p = pm.response.json(); pm.expect(p.page).to.eql(0); pm.expect(p.size).to.eql(10); pm.expect(p.totalElements).to.eql(1); pm.expect(p.content.map(row => row.id)).to.eql([Number(pm.collectionVariables.get(\"shiftId\"))]); });"
             ]
           }
         }
@@ -403,14 +418,15 @@
       "name": "listings · No matches",
       "request": {
         "method": "GET",
-        "url": "{{baseUrl}}/api/listings/search?tag=unmatched"
+        "url": "{{baseUrl}}/api/listings/search?tag=cleanu&page=9"
       },
       "event": [
         {
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Empty result flags\", () => { const p = pm.response.json(); pm.expect(p.content).to.eql([]); pm.expect(p.totalPages).to.eql(0); pm.expect(p.first && p.last).to.eql(true); });"
             ]
           }
         }
@@ -498,7 +514,8 @@
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Default page with one record\", () => { const p = pm.response.json(); pm.expect(p.page).to.eql(0); pm.expect(p.size).to.eql(10); pm.expect(p.totalElements).to.eql(1); pm.expect(p.content.map(row => row.id)).to.eql([Number(pm.collectionVariables.get(\"shiftId\"))]); });"
             ]
           }
         }
@@ -516,6 +533,1551 @@
           "script": {
             "exec": [
               "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · Invalid PUT",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/profiles/{{profileId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"organizationName\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · Short PATCH text after trimming",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/profiles/{{profileId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"organizationName\":\"  X  \"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"organizationName\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · Blank PATCH text",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/profiles/{{profileId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"organizationName\":\"   \"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"organizationName\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · Long tag",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/profiles/{{profileId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"causes\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"causes[0]\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · Blank tag",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/profiles/{{profileId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"causes\":[\"  \"]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"causes[0]\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · Null tag",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/profiles/{{profileId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"causes\":[null]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"causes[0]\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · Numeric tag",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/profiles/{{profileId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"causes\":[1]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"causes[0]\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · Too many tags",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/profiles/{{profileId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"causes\":[\"environment\",\"environment\",\"environment\",\"environment\",\"environment\",\"environment\",\"environment\",\"environment\",\"environment\",\"environment\",\"environment\"]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"causes\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · Zero ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/profiles/0"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"id\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · Negative ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/profiles/-1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"id\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · Wrong ID type",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/profiles/abc"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"id\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · Negative page",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/profiles?page=-1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"page\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · Zero size",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/profiles?size=0"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"size\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · Oversized page",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/profiles?size=101"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"size\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · Wrong size type",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/profiles?size=true"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"size\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · Missing search tag",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/profiles/search"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"tag\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · Blank search tag",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/profiles/search?tag=%20"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"tag\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · Long search tag",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/profiles/search?tag=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"tag\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · Malformed JSON",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/profiles",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · Invalid email",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/profiles/{{profileId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"not an email\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"email\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · Long email",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/profiles/{{profileId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.test\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"email\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · Short mission after trimming",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/profiles/{{profileId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"mission\":\"  four  \"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"mission\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · Unsupported method",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/profiles/{{profileId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 405\", () => pm.response.to.have.status(405));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · Unsupported media type",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/profiles/{{profileId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "text/plain"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 415\", () => pm.response.to.have.status(415));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · Unchanged after failures",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/profiles/{{profileId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · Empty PATCH",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/profiles/{{profileId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · Create second record",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/profiles",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"organizationName\":\"  Second organizer  \",\"email\":\"second@example.test\",\"mission\":\"Organizes riverside cleanups\",\"causes\":[\"  environment  \"]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"profilesSecondId\", pm.response.json().id);",
+              "pm.test(\"Strings trimmed\", () => { const row = pm.response.json(); pm.expect(row.organizationName).to.eql(\"Second organizer\"); pm.expect(row.causes).to.eql([\"environment\"]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · First page",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/profiles?page=0&size=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Page content and totals\", () => { const p = pm.response.json(); pm.expect(Object.keys(p).sort()).to.eql([\"content\",\"first\",\"last\",\"page\",\"size\",\"totalElements\",\"totalPages\"]); pm.expect([p.page,p.size,p.totalElements,p.totalPages,p.first,p.last]).to.eql([0,1,2,2,true,false]); pm.expect(p.content.map(row => row.id)).to.eql([Number(pm.collectionVariables.get(\"profileId\"))]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · Second page",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/profiles?page=1&size=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Page content and totals\", () => { const p = pm.response.json(); pm.expect(Object.keys(p).sort()).to.eql([\"content\",\"first\",\"last\",\"page\",\"size\",\"totalElements\",\"totalPages\"]); pm.expect([p.page,p.size,p.totalElements,p.totalPages,p.first,p.last]).to.eql([1,1,2,2,false,true]); pm.expect(p.content.map(row => row.id)).to.eql([Number(pm.collectionVariables.get(\"profilesSecondId\"))]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · Out-of-range page",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/profiles?page=3&size=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Page content and totals\", () => { const p = pm.response.json(); pm.expect(Object.keys(p).sort()).to.eql([\"content\",\"first\",\"last\",\"page\",\"size\",\"totalElements\",\"totalPages\"]); pm.expect([p.page,p.size,p.totalElements,p.totalPages,p.first,p.last]).to.eql([3,1,2,2,false,true]); pm.expect(p.content.map(row => row.id)).to.eql([]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · Maximum page index",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/profiles?page=2147483647&size=100"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Page content and totals\", () => { const p = pm.response.json(); pm.expect(Object.keys(p).sort()).to.eql([\"content\",\"first\",\"last\",\"page\",\"size\",\"totalElements\",\"totalPages\"]); pm.expect([p.page,p.size,p.totalElements,p.totalPages,p.first,p.last]).to.eql([2147483647,100,2,1,false,true]); pm.expect(p.content.map(row => row.id)).to.eql([]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · Distinct paged search",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/profiles/search?tag=ENVIRONMENT&page=1&size=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Page content and totals\", () => { const p = pm.response.json(); pm.expect(Object.keys(p).sort()).to.eql([\"content\",\"first\",\"last\",\"page\",\"size\",\"totalElements\",\"totalPages\"]); pm.expect([p.page,p.size,p.totalElements,p.totalPages,p.first,p.last]).to.eql([1,1,2,2,false,true]); pm.expect(p.content.map(row => row.id)).to.eql([Number(pm.collectionVariables.get(\"profilesSecondId\"))]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profiles · Clear tags",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/profiles/{{profileId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"causes\":[]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Tags cleared\", () => pm.expect(pm.response.json().causes).to.eql([]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Invalid PUT",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/listings/{{shiftId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"title\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Short PATCH text after trimming",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/listings/{{shiftId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"  X  \"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"title\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Blank PATCH text",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/listings/{{shiftId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"   \"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"title\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Long tag",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/listings/{{shiftId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"causeTags\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"causeTags[0]\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Blank tag",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/listings/{{shiftId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"causeTags\":[\"  \"]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"causeTags[0]\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Null tag",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/listings/{{shiftId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"causeTags\":[null]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"causeTags[0]\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Numeric tag",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/listings/{{shiftId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"causeTags\":[1]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"causeTags[0]\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Too many tags",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/listings/{{shiftId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"causeTags\":[\"cleanup\",\"cleanup\",\"cleanup\",\"cleanup\",\"cleanup\",\"cleanup\",\"cleanup\",\"cleanup\",\"cleanup\",\"cleanup\",\"cleanup\"]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"causeTags\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Zero ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/listings/0"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"id\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Negative ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/listings/-1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"id\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Wrong ID type",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/listings/abc"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"id\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Negative page",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/listings?page=-1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"page\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Zero size",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/listings?size=0"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"size\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Oversized page",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/listings?size=101"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"size\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Wrong size type",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/listings?size=true"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"size\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Missing search tag",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/listings/search"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"tag\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Blank search tag",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/listings/search?tag=%20"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"tag\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Long search tag",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/listings/search?tag=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"tag\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Malformed JSON",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/listings",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Wrong owner ID body type",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/listings/{{shiftId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"ownerId\":\"1\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"ownerId\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Fractional owner ID",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/listings/{{shiftId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"ownerId\":1.5}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"ownerId\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Zero owner on write",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/listings/{{shiftId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"ownerId\":0}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"ownerId\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Negative owner route ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/listings/by-owner/-1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Field error\", () => pm.expect(pm.response.json().errors).to.have.property(\"ownerId\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Unknown owner on write",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/listings/{{shiftId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"ownerId\":9223372036854775807}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Unsupported method",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/listings/{{shiftId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 405\", () => pm.response.to.have.status(405));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Unsupported media type",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/listings/{{shiftId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "text/plain"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 415\", () => pm.response.to.have.status(415));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Unchanged after failures",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/listings/{{shiftId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Empty PATCH",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/listings/{{shiftId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Create second record",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/listings",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"  Second shift  \",\"description\":\"Saturday 09:00 at the east entrance\",\"causeTags\":[\"  cleanup  \"],\"ownerId\":{{profileId}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"listingsSecondId\", pm.response.json().id);",
+              "pm.test(\"Strings trimmed\", () => { const row = pm.response.json(); pm.expect(row.title).to.eql(\"Second shift\"); pm.expect(row.causeTags).to.eql([\"cleanup\"]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · First page",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/listings?page=0&size=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Page content and totals\", () => { const p = pm.response.json(); pm.expect(Object.keys(p).sort()).to.eql([\"content\",\"first\",\"last\",\"page\",\"size\",\"totalElements\",\"totalPages\"]); pm.expect([p.page,p.size,p.totalElements,p.totalPages,p.first,p.last]).to.eql([0,1,2,2,true,false]); pm.expect(p.content.map(row => row.id)).to.eql([Number(pm.collectionVariables.get(\"shiftId\"))]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Second page",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/listings?page=1&size=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Page content and totals\", () => { const p = pm.response.json(); pm.expect(Object.keys(p).sort()).to.eql([\"content\",\"first\",\"last\",\"page\",\"size\",\"totalElements\",\"totalPages\"]); pm.expect([p.page,p.size,p.totalElements,p.totalPages,p.first,p.last]).to.eql([1,1,2,2,false,true]); pm.expect(p.content.map(row => row.id)).to.eql([Number(pm.collectionVariables.get(\"listingsSecondId\"))]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Out-of-range page",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/listings?page=3&size=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Page content and totals\", () => { const p = pm.response.json(); pm.expect(Object.keys(p).sort()).to.eql([\"content\",\"first\",\"last\",\"page\",\"size\",\"totalElements\",\"totalPages\"]); pm.expect([p.page,p.size,p.totalElements,p.totalPages,p.first,p.last]).to.eql([3,1,2,2,false,true]); pm.expect(p.content.map(row => row.id)).to.eql([]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Distinct paged search",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/listings/search?tag=CLEANUP&page=1&size=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Page content and totals\", () => { const p = pm.response.json(); pm.expect(Object.keys(p).sort()).to.eql([\"content\",\"first\",\"last\",\"page\",\"size\",\"totalElements\",\"totalPages\"]); pm.expect([p.page,p.size,p.totalElements,p.totalPages,p.first,p.last]).to.eql([1,1,2,2,false,true]); pm.expect(p.content.map(row => row.id)).to.eql([Number(pm.collectionVariables.get(\"listingsSecondId\"))]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Paged owner lookup",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/listings/by-owner/{{profileId}}?page=1&size=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Page content and totals\", () => { const p = pm.response.json(); pm.expect(Object.keys(p).sort()).to.eql([\"content\",\"first\",\"last\",\"page\",\"size\",\"totalElements\",\"totalPages\"]); pm.expect([p.page,p.size,p.totalElements,p.totalPages,p.first,p.last]).to.eql([1,1,2,2,false,true]); pm.expect(p.content.map(row => row.id)).to.eql([Number(pm.collectionVariables.get(\"listingsSecondId\"))]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listings · Clear tags",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/listings/{{shiftId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"causeTags\":[]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Tags cleared\", () => pm.expect(pm.response.json().causeTags).to.eql([]));"
             ]
           }
         }

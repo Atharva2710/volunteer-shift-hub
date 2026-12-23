@@ -10,9 +10,11 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpMediaTypeNotAcceptableException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -105,11 +107,11 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler({HttpRequestMethodNotSupportedException.class, HttpMediaTypeNotSupportedException.class,
-            NoResourceFoundException.class})
+            HttpMediaTypeNotAcceptableException.class, NoResourceFoundException.class})
     public ResponseEntity<ErrorResponse> handleFrameworkError(Exception exception, HttpServletRequest request) {
         var frameworkError = (org.springframework.web.ErrorResponse) exception;
         var status = frameworkError.getStatusCode();
-        return ResponseEntity.status(status).headers(frameworkError.getHeaders()).body(
+        return ResponseEntity.status(status).headers(frameworkError.getHeaders()).contentType(MediaType.APPLICATION_JSON).body(
                 new ErrorResponse(status.value(), HttpStatus.valueOf(status.value()).getReasonPhrase(),
                         request.getRequestURI(), Map.of()));
     }
@@ -122,7 +124,7 @@ public class GlobalExceptionHandler {
 
     private ResponseEntity<ErrorResponse> error(HttpStatus status, String message,
             HttpServletRequest request, Map<String, String> errors) {
-        return ResponseEntity.status(status).body(
+        return ResponseEntity.status(status).contentType(MediaType.APPLICATION_JSON).body(
                 new ErrorResponse(status.value(), message, request.getRequestURI(), errors));
     }
 }
